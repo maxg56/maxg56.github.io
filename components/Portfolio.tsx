@@ -40,6 +40,7 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
     const down = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return; // déjà traitée (par exemple Entrée dans la recherche)
       const s = useStore.getState();
       if ((e.ctrlKey || e.metaKey) && k(e) === 'k') { e.preventDefault(); set({ open: null, map: s.no3d || !s.map }); return; }
       if (e.key === 'Escape') {

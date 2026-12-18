@@ -7,7 +7,8 @@ import { Bloom, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@reac
 import type { Project } from '@/lib/types';
 import { keys, useStore } from '../store';
 import { hudEls, labelEls } from '../dom';
-import { Body, bodyPos } from './Bodies';
+import { Body, bodyPos, reach } from './Bodies';
+import { route, type Pt } from './route';
 import Ship, { flight } from './Ship';
 import Fleet from './Capitals';
 import { Dust, GasGiant, MilkyWay, Starfield, Sun } from './Backdrop';
@@ -61,8 +62,14 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 // Pilotage manuel et automatique, caméra de poursuite, étiquettes et cadran.
 function Pilot({ projects }: { projects: Project[] }) {
   const ship = useRef<THREE.Group>(null);
-  const bodies = useMemo(() => projects.map(p => ({ p, v: bodyPos(p), r: p.type === 'ceinture' ? 11 : p.taille })), [projects]);
+  // r : rayon de la sphère (pour l'étiquette) ; R : encombrement réel, décor compris.
+  const bodies = useMemo(() => projects.map(p => {
+    const R = reach(p);
+    return { p, v: bodyPos(p), r: p.type === 'ceinture' ? 11 : p.taille, R, hit: R + 2, stop: R + 12, near: R + 20 };
+  }), [projects]);
+  const discs = useMemo(() => bodies.map(b => ({ x: b.v.x, z: b.v.z, R: b.R + 7 })), [bodies]);
   const S = useRef({ pos: new THREE.Vector3(0, 0, 56), h: 0, v: 0, bank: 0 });
+  const nav = useRef<{ slug: string | null; path: Pt[]; at: number }>({ slug: null, path: [], at: 0 });
   const cam = useRef({ pos: new THREE.Vector3(0, 10, 78), look: new THREE.Vector3(0, 0, 40) });
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const { camera } = useThree();
@@ -82,20 +89,29 @@ function Pilot({ projects }: { projects: Project[] }) {
 
     let thrust = keys.up ? 1 : keys.down ? -0.7 : 0;
     let turn = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+    const n = nav.current, t = clock.elapsedTime;
+    if (!target) n.slug = null;
     if (target && flying) {
-      // Pilote automatique : vise la planète, contourne les autres, ralentit à l'arrivée
-      const diff = wrap(bearing(target) - s.h), d = dist(target), stop = target.r + 14;
-      let dodge = 0;
-      for (const b of bodies) {
-        if (b === target) continue;
-        const dd = dist(b), lim = b.r * 1.3 + 14, rel = wrap(bearing(b) - s.h);
-        if (dd < lim && Math.abs(rel) < 1.4) dodge += (rel > 0 ? -1 : 1) * (1 - dd / lim) * 2.2;
+      // Pilote automatique : suit un itinéraire qui contourne tous les corps, recalculé régulièrement
+      const here = { x: s.pos.x, z: s.pos.z };
+      if (n.slug !== target.p.slug || t - n.at > 0.3) {
+        n.path = route(here, { x: target.v.x, z: target.v.z }, target.stop, discs);
+        n.slug = target.p.slug; n.at = t;
       }
-      turn = Math.max(-1, Math.min(1, (diff + dodge) * 2.4));
-      const want = Math.max(0, Math.min(46, (d - stop) * 0.9)) * (Math.abs(diff) > 1.2 && !dodge ? 0.25 : 1);
+      while (n.path.length > 1 && Math.hypot(n.path[0].x - here.x, n.path[0].z - here.z) < 7) n.path.shift();
+      const wp = n.path[0];
+      const diff = wrap(Math.atan2(-(wp.x - here.x), -(wp.z - here.z)) - s.h);
+      let left = Math.hypot(wp.x - here.x, wp.z - here.z);
+      for (let i = 1; i < n.path.length; i++) left += Math.hypot(n.path[i].x - n.path[i - 1].x, n.path[i].z - n.path[i - 1].z);
+      turn = Math.max(-1, Math.min(1, diff * 2.4));
+      // Ralentit à l'arrivée et dans les virages serrés, pour ne jamais élargir la trajectoire
+      const bend = Math.abs(diff) > 0.3 ? Math.max(0.12, 1 - (Math.abs(diff) - 0.3) / 1.1) : 1;
+      const want = Math.max(0, Math.min(46, left * 0.9)) * bend;
       thrust = want > s.v ? 1 : 0;
-      s.v += (want - s.v) * Math.min(1, dt * 2.2);
-      if (d < stop + 1.5 && Math.abs(s.v) < 3) st.set({ open: target.p.slug, target: null, near: target.p.slug });
+      s.v += (want - s.v) * Math.min(1, dt * 2.4);
+      if (n.path.length === 1 && dist(target) < target.stop + 2 && Math.abs(s.v) < 3) {
+        st.set({ open: target.p.slug, target: null, near: target.p.slug });
+      }
     } else if (!flying) {
       thrust = 0; turn = 0;
       s.v *= Math.exp(-3 * dt);
@@ -114,7 +130,7 @@ function Pilot({ projects }: { projects: Project[] }) {
     if (closest) s.pos.y += (closest.v.y * Math.max(0, 1 - cd / 90) - s.pos.y) * Math.min(1, dt);
     // On ne traverse pas les planètes, et l'univers est borné
     for (const b of bodies) {
-      const dx = s.pos.x - b.v.x, dz = s.pos.z - b.v.z, d = Math.hypot(dx, dz), min = b.r * 1.25 + 4;
+      const dx = s.pos.x - b.v.x, dz = s.pos.z - b.v.z, d = Math.hypot(dx, dz), min = b.hit;
       if (d < min && d > 0.01) { s.pos.x = b.v.x + (dx / d) * min; s.pos.z = b.v.z + (dz / d) * min; s.v *= 0.6; }
     }
     const R = Math.hypot(s.pos.x - center.x, s.pos.z - center.z);
@@ -145,8 +161,8 @@ function Pilot({ projects }: { projects: Project[] }) {
     let next = target, nd = Infinity;
     for (const b of bodies) {
       const d = dist(b);
-      if (d < b.r + 22 && (!near || d < dist(near))) near = b;
-      if (!target && d > b.r + 22 && d < nd) { nd = d; next = b; }
+      if (d < b.near && (!near || d < dist(near))) near = b;
+      if (!target && d > b.near && d < nd) { nd = d; next = b; }
     }
     const nearSlug = near?.p.slug ?? null;
     if (nearSlug !== st.near) st.set({ near: nearSlug });
