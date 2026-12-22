@@ -1,8 +1,9 @@
 import type { ComponentType } from 'react';
 import type { Project } from '@/lib/types';
+import PlanetesNotes from './PlanetesNotes';
 
 // Les surprises cachées dans l'univers, chacune dans son fichier.
 // SCENE : composants 3D, rendus dans le Canvas. HUD : interface HTML par-dessus la scène.
 type Egg = ComponentType<{ projects: Project[] }>;
 export const SCENE: Egg[] = [];
-export const HUD: Egg[] = [];
+export const HUD: Egg[] = [PlanetesNotes];

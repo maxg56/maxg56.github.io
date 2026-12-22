@@ -1,0 +1,2 @@
+/* Message laissé par une planète touchée : même surface que les étiquettes, avec un filet de sa couleur */
+.note{position:fixed;z-index:2;top:0;left:0;display:none;width:max-content;max-width:min(380px,calc(100vw - 24px));padding:7px 11px 7px 13px;border-radius:8px;background:var(--pop);box-shadow:inset 2px 0 0 var(--c),var(--shadow);color:var(--text);font-size:13.5px;line-height:1.4;text-wrap:pretty;pointer-events:none;opacity:0;will-change:transform,opacity}
