@@ -21,3 +21,8 @@ export function discover(id: Secret) {
   useSecrets.setState({ found: next });
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* stockage indisponible : le secret reste en mémoire */ }
 }
+
+export function forgetAll() {
+  useSecrets.setState({ found: [] });
+  try { localStorage.removeItem(KEY); } catch { /* stockage indisponible : rien à effacer */ }
+}

@@ -1,0 +1,60 @@
+/* Bouton et notifications : sous les actions, à droite. En étroit : à gauche, en face du bouton de tir. */
+.dock{position:fixed;z-index:3;top:calc(max(14px,env(safe-area-inset-top)) + 52px);right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.open{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px 0 9px;border:0;color:var(--text-2);font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;pointer-events:auto;transition:color .12s,background .12s;animation:arrive .4s .5s var(--ease) backwards}
+.open:hover{color:var(--text);background:rgba(47,47,48,.92)}
+.count{animation:bump .5s var(--ease)}
+@keyframes arrive{from{opacity:0;transform:scale(.8)}}
+@keyframes bump{40%{color:#fff;transform:scale(1.25)}}
+
+.toast{display:flex;align-items:center;gap:12px;max-width:min(340px,calc(100vw - 28px));padding:10px 16px 10px 10px;animation:slide .3s var(--ease)}
+.toast p{font-size:14px;line-height:1.35;color:var(--text-2)}
+.toast b{font-weight:600;color:var(--text)}
+.toast small{display:block;margin-top:1px;font-size:12.5px;color:var(--text-2)}
+@keyframes slide{from{opacity:0;transform:translateY(-6px)}}
+
+.icon{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;background:rgba(35,131,226,.18);color:#7db8ea}
+.gold{background:rgba(226,178,74,.18);color:#e9c46a}
+.spark{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#e9c46a;opacity:0;animation:spark 1.3s .25s ease-out}
+@keyframes spark{
+  from{opacity:1;transform:rotate(var(--a)) translateX(12px)}
+  to{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.4)}
+}
+
+/* La fenêtre reprend celle de la carte des projets */
+.book{width:min(100%,560px);max-height:min(680px,calc(100dvh - 12vh - 28px))}
+.head{color:var(--text-2)}
+.head h2{flex:1;font:600 15px/1.3 var(--sans);color:var(--text)}
+.body{padding:14px 16px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.body:focus-visible{outline-offset:-2px}
+.progress{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12.5px;color:var(--text-2)}
+.bar{display:flex;gap:3px;flex:0 1 180px}
+.bar i{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
+.bar .on{background:var(--blue)}
+
+.bravo{display:flex;gap:12px;margin-top:14px;padding:14px;border-radius:8px;background:rgba(226,178,74,.07);box-shadow:inset 0 0 0 1px rgba(226,178,74,.2)}
+.bravo b{font:600 14.5px/1.35 var(--sans)}
+.bravo p{margin:3px 0 12px;font-size:13.5px;line-height:1.5;color:var(--text-2)}
+
+.list{list-style:none;margin:6px 0 0;padding:0}
+.list li{display:flex;gap:12px;padding:12px 0}
+.list li+li{border-top:1px solid var(--line)}
+.list b{font:600 14px/1.35 var(--sans)}
+.list p{margin-top:1px;font-size:13.5px;line-height:1.45;color:var(--text-2)}
+.list .replay{margin-top:5px;font-size:12.5px;color:var(--text-2)}
+.replay span{display:inline-block;margin-right:7px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--text)}
+.list .hidden b{color:var(--text-2);letter-spacing:.08em}
+.list .hidden p{font-style:italic}
+.hidden .icon{background:rgba(255,255,255,.05);color:var(--text-3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex:none;min-height:44px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--text-2)}
+.erase{flex:none;padding:6px 0;border:0;background:none;color:var(--text-2);font-size:12px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.erase:hover{color:var(--text)}
+.ask{display:flex;align-items:center;gap:6px;flex:1}
+.ask span{flex:1;color:var(--text)}
+.danger{color:#ff8a80}
+
+@media (pointer:coarse){.open{height:40px}}
+@media (max-width:760px){
+  .dock{top:auto;right:auto;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 146px);flex-direction:column-reverse;align-items:flex-start}
+}
