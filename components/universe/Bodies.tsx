@@ -7,6 +7,7 @@ import type { Project } from '@/lib/types';
 import { useStore } from '../store';
 import { anim, atmosphereMaterial, canvas, rand, torusGeo, useMats } from './kit';
 import { B, Lamp, T, WHITE } from './Parts';
+import { AnneauxEgg, BullesEgg, CeintureEgg, GlobeEgg, Impact, LunesEgg, NotesFollow, OndesEgg, PierresEgg, ReseauEgg, SerpentEgg, StationEgg } from '../eggs/Planetes';
 
 export { anim };
 const TAU = Math.PI * 2;
@@ -91,6 +92,7 @@ export function Body({ p }: { p: Project }) {
   const click = (e: ThreeEvent<MouseEvent>) => { if (e.delta < 8) { e.stopPropagation(); go(p.slug); } };
   return (
     <group position={pos}>
+      {p.ordre === 0 && <NotesFollow />}
       {p.type === 'station' ? <Station p={p} /> : p.type === 'ceinture' ? <Belt p={p} /> : <Planet p={p} />}
       <mesh onClick={click}
         onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
@@ -112,6 +114,7 @@ function Planet({ p }: { p: Project }) {
         <mesh><sphereGeometry args={[p.taille, 96, 64]} /><meshStandardMaterial map={map} roughness={0.85} metalness={0} /></mesh>
       </group>
       <Atmosphere r={p.taille} color={shade(p.couleur, 0.12).getStyle()} />
+      <Impact r={p.taille} color={p.couleur} />
       {D && <D r={p.taille} color={p.couleur} />}
     </>
   );
@@ -156,6 +159,7 @@ function Station({ p }: { p: Project }) {
         )))}
         <Lamp p={[0, 26.2, 0]} c={p.couleur} size={3.5} strobe={2} />
         <Lamp p={[0, 16.2, 0]} c={WHITE} size={2} />
+        <StationEgg color={p.couleur} home={p.ordre === 0} />
       </group>
     </group>
   );
@@ -175,11 +179,14 @@ function Belt({ p }: { p: Project }) {
           {r.glow ? <Glow color={p.couleur} k={1.6} /> : <meshStandardMaterial color={k % 2 ? '#56544f' : '#7a7770'} roughness={0.95} flatShading />}
         </mesh>
       ))}
+      <CeintureEgg color={p.couleur} />
     </group>
   );
 }
 
 // --- Décors autour des planètes -------------------------------------------
+// Chaque décor finit par un composant « …Egg » : sa réaction aux tirs, qui anime les éléments
+// placés avant lui dans le même groupe. Garder leur ordre et leur nombre.
 type DecorProps = { r: number; color: string };
 
 function Serpent({ r }: DecorProps) {
@@ -195,6 +202,7 @@ function Serpent({ r }: DecorProps) {
           </mesh>;
         })}
         <mesh position={[Math.cos(0.9) * R, 0, Math.sin(0.9) * R]}><sphereGeometry args={[1, 16, 12]} /><Glow color="#5fd38a" k={1.8} /></mesh>
+        <SerpentEgg r={r} />
       </group>
     </group>
   );
@@ -211,6 +219,7 @@ function Ondes({ r, color }: DecorProps) {
     <group rotation-z={-0.3}>
       <group ref={a}><mesh><tubeGeometry args={[curves[0], 500, 0.2, 6, true]} /><Glow color={color} k={2.6} /></mesh></group>
       <group ref={b}><mesh><tubeGeometry args={[curves[1], 500, 0.16, 6, true]} /><Glow color="#9fc6ff" k={2} /></mesh></group>
+      <OndesEgg r={r} />
     </group>
   );
 }
@@ -222,12 +231,13 @@ function Lunes({ r, color }: DecorProps) {
     const m = refs.current[k]; if (!m) return;
     const a = k * 1.3 + clock.elapsedTime * sp * anim, D = d * r;
     m.position.set(Math.cos(a) * D, Math.sin(a) * D * (k - 2) * 0.12, Math.sin(a) * D);
+    if (m.userData.off) m.position.add(m.userData.off); // lune déviée par un tir
   }));
-  return <>{moons.map(([, s], k) => (
+  return <group>{moons.map(([, s], k) => (
     <mesh key={k} ref={el => { refs.current[k] = el; }}>
       <sphereGeometry args={[s, 24, 16]} />{k === 4 ? <Glow color={color} k={2.4} /> : <meshStandardMaterial color={['#dcdad4', '#8f8c86', '#b9bdc2', '#6f6c66'][k]} roughness={0.95} />}
     </mesh>
-  ))}</>;
+  ))}<LunesEgg r={r} color={color} /></group>;
 }
 
 function Bulles({ r }: DecorProps) {
@@ -242,6 +252,7 @@ function Bulles({ r }: DecorProps) {
           {k % 4 ? <Pearl /> : <Glow color="#ff9cc9" k={1.8} />}
         </RoundedBox>;
       })}
+      <BullesEgg r={r} />
     </group></group>
   );
 }
@@ -258,6 +269,7 @@ function Globe({ r, color }: DecorProps) {
       <group ref={spin}>
         <lineSegments geometry={edges}><lineBasicMaterial color={shade(color, 0.25).getStyle()} transparent opacity={0.6} /></lineSegments>
         {pins.map((p, k) => <mesh key={k} position={p.pos} quaternion={p.q}><coneGeometry args={[0.3, 1.4, 8]} /><Glow color={k % 3 ? '#9cc8f0' : '#ff6b4a'} k={2} /></mesh>)}
+        <GlobeEgg r={r} color={color} />
       </group>
       <mesh rotation-x={Math.PI / 2 - 0.3}><torusGeometry args={[r * 1.45, 0.12, 8, 120]} /><Glow color={color} k={1.8} /></mesh>
     </>
@@ -269,6 +281,7 @@ function Anneaux({ r, color }: DecorProps) {
     <group rotation={[Math.PI / 2 - 0.35, 0, 0.2]}>
       <mesh><ringGeometry args={[r * 1.35, r * 1.9, 96]} /><meshStandardMaterial color={color} transparent opacity={0.35} side={THREE.DoubleSide} /></mesh>
       <mesh><ringGeometry args={[r * 2.0, r * 2.08, 96]} /><Glow color={color} k={1.6} /></mesh>
+      <AnneauxEgg r={r} color={color} />
     </group>
   );
 }
@@ -286,6 +299,7 @@ function Pierres({ r }: DecorProps) {
         </mesh>;
       })}
       <mesh rotation-x={Math.PI / 2}><ringGeometry args={[R - 0.15, R + 0.15, 96]} /><Glow color="#ff6b4a" k={1.4} /></mesh>
+      <PierresEgg r={r} />
     </group></group>
   );
 }
@@ -311,6 +325,7 @@ function Reseau({ r, color }: DecorProps) {
     <group ref={spin}>
       <lineSegments geometry={lines}><lineBasicMaterial color={color} transparent opacity={0.7} /></lineSegments>
       {nodes.map((n, k) => <mesh key={k} position={n}><sphereGeometry args={[k % 4 ? 0.45 : 0.75, 16, 12]} />{k % 4 ? <Pearl /> : <Glow color={color} k={2.4} />}</mesh>)}
+      <ReseauEgg r={r} color={color} />
     </group>
   );
 }
