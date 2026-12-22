@@ -24,4 +24,4 @@ export const useStore = create<State>((set, get) => ({
 }));
 
 // Commandes de vol, lues à chaque image par la scène (pas besoin de re-rendu React).
-export const keys = { up: false, down: false, left: false, right: false };
+export const keys = { up: false, down: false, left: false, right: false, fire: false };
