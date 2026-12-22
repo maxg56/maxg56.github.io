@@ -71,7 +71,7 @@ export function AsteroidesHud() {
         </div>
       )}
       <p className={css.note} role="status">
-        {phase === 'play' && note && <span className="pop">{NOTES[note]}</span>}
+        {phase === 'play' && note && <span className="pop" data-hud>{NOTES[note]}</span>}
       </p>
       <div className={css.marks} hidden={phase !== 'play'} aria-hidden="true">
         {Array.from({ length: 4 }, (_, i) => <i key={i} ref={el => { huntEls.marks[i] = el; }} />)}
