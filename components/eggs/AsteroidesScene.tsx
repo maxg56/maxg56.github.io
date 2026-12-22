@@ -9,6 +9,8 @@ import { anim } from '../universe/kit';
 import { flight } from '../universe/Ship';
 import { burst, touches, useTarget, type Shot } from '../universe/Shots';
 import { BOUCLIER, DUREE, finish, huntEls, quit, start, useHunt } from './AsteroidesEtat';
+import { bubbleMat } from './bouclier';
+import { libre } from './partie';
 import { discover } from './secrets';
 
 // Chasse aux astéroïdes. Un tir dans la ceinture lance la partie : ses rochers se brisent
@@ -42,18 +44,6 @@ function rockGeo() {
   g.computeVertexNormals();
   return g;
 }
-
-// Bulle du bouclier, la même que face aux drones : visible surtout du côté touché, puis elle s'efface.
-const bubbleMat = () => new THREE.ShaderMaterial({
-  uniforms: { k: { value: 0 }, dir: { value: new THREE.Vector3(0, 0, 1) } },
-  vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vW;
-void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
-  vW = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform float k; uniform vec3 dir; varying vec3 vN; varying vec3 vV; varying vec3 vW;
-void main(){ float rim = pow(1.0 - abs(dot(vN, vV)), 2.0); float d = dot(vW, dir); float wave = smoothstep(0.25, 0.0, abs(d - (k * 2.0 - 1.0)));
-  float a = (rim * 0.55 + wave * 0.35 + smoothstep(0.3, 1.0, d) * 0.4) * k; gl_FragColor = vec4(vec3(0.3, 0.62, 1.0) * a * 1.5, a); }`,
-  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
-});
 
 const o = new THREE.Object3D(), flat = new THREE.Vector3(), at = new THREE.Vector3(), seg = new THREE.Line3();
 
@@ -191,8 +181,8 @@ function Field({ p }: { p: Project }) {
       if (!touches(s, flat.set(at.x, s.pos.y, at.z), size + 1)) continue;
       const pos = at.clone();
       if (g.phase !== 'play') {
-        // Résultat affiché, ou tir resté enfoncé après la partie : pas de relance involontaire
-        if (g.phase === 'end' || g.calm > 0) { burst(pos, '#ffb067', 8, 9); return true; }
+        // Résultat affiché, tir resté enfoncé après la partie, ou autre jeu en cours : pas de départ involontaire
+        if (g.phase === 'end' || g.calm > 0 || !libre('asteroides')) { burst(pos, '#ffb067', 8, 9); return true; }
         start(); begin();
       }
       g.broken.add(k); rocks[k].scale.setScalar(0);

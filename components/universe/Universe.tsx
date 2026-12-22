@@ -6,7 +6,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { Bloom, EffectComposer, Noise, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import type { Project } from '@/lib/types';
 import { keys, useStore } from '../store';
-import { hudEls, labelEls } from '../dom';
+import { hudEls, hudZones, labelEls } from '../dom';
 import { Body, bodyPos, reach } from './Bodies';
 import { route, type Pt } from './route';
 import Ship, { flight } from './Ship';
@@ -181,9 +181,7 @@ function Pilot({ projects }: { projects: Project[] }) {
 
     // Étiquettes : la plus proche passe devant, celle qui en chevauche une autre est masquée
     const w = innerWidth, h = innerHeight;
-    const placed = [...document.querySelectorAll('[data-hud]')].map(el => {
-      const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom];
-    });
+    const placed: number[][] = hudZones().map(z => z.box);
     const order = [...bodies].sort((a, b) => camera.position.distanceTo(a.v) - camera.position.distanceTo(b.v));
     for (const b of order) {
       const el = labelEls.get(b.p.slug);

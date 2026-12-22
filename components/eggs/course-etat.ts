@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { declarer } from './partie';
 
 // État de la course, partagé entre la scène (CourseScene) et l'interface (Course). Il ne change
 // qu'aux moments utiles ; le chronomètre et la flèche sont écrits directement dans le DOM.
@@ -55,4 +56,5 @@ export function save(s: Sens, t: number[]) {
 
 export const replay = () => useCourse.setState({ ...IDLE, phase: 'attente' });
 export const close = () => useCourse.setState(IDLE);
+declarer('course', () => useCourse.getState().phase === 'course', close);
 export const abandon = (why: string) => useCourse.setState({ ...IDLE, message: why });

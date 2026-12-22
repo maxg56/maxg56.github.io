@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { route } from '../universe/route';
+import { commencer, declarer, libre } from './partie';
 
 // Règles du combat contre les drones : aucun rendu ici, seulement des nombres dans le plan (x, z).
 // La scène (DronesScene.tsx) appelle step() à chaque image, l'interface (Drones.tsx) lit useCombat.
@@ -97,6 +98,7 @@ export function dock() {
 
 // Un tir touche la balise. Renvoie true quand elle réveille les drones.
 export function hitBeacon() {
+  if (!libre('drones')) return false;
   if (++game.hits < WAKE) {
     game.calm = 8;
     if (game.hits === 1) say('L\'épave réagit à vos tirs : des drones y dorment');
@@ -107,6 +109,7 @@ export function hitBeacon() {
 }
 
 export function start() {
+  if (!commencer('drones')) return;
   // Ceux qui s'enfuient encore continuent leur route : spawn() les rappellera au besoin
   drones.forEach(d => { if (live(d)) d.on = false; });
   bolts.forEach(b => { b.on = false; });
@@ -339,3 +342,5 @@ function push(d: Drone, x: number, z: number, min: number, k: number) {
   const ex = d.x - x, ez = d.z - z, e = Math.hypot(ex, ez) || 0.01;
   if (e < min) { d.x += (ex / e) * (min - e) * k; d.z += (ez / e) * (min - e) * k; }
 }
+
+declarer('drones', () => useCombat.getState().phase === 'combat', () => { if (useCombat.getState().phase !== 'repos') stop(); });
