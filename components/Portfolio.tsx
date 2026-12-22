@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { Project } from '@/lib/types';
 import { keys, useStore } from './store';
 import { hudEls, labelEls } from './dom';
+import { HUD } from './eggs';
 import ProjectMap from './ProjectMap';
 import ProjectPanel from './ProjectPanel';
 import { Icon, type IconName } from './ui';
@@ -49,14 +50,16 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
         return;
       }
       if (s.open || s.map || s.no3d || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Espace tire, sauf si le clavier est en train de parcourir les boutons
+      if (k(e) === ' ' && !document.activeElement?.matches('button:focus-visible,a:focus-visible')) { keys.fire = true; e.preventDefault(); return; }
       const dir = KEYMAP[k(e)];
       if (dir) { keys[dir] = true; set({ target: null }); e.preventDefault(); return; }
       if (k(e) === 'm') { e.preventDefault(); set({ map: true }); return; }
       const onButton = (document.activeElement as HTMLElement | null)?.closest('button,a');
       if (s.near && (k(e) === 'e' || (e.key === 'Enter' && !onButton))) { e.preventDefault(); set({ open: s.near }); }
     };
-    const up = (e: KeyboardEvent) => { const dir = KEYMAP[k(e)]; if (dir) keys[dir] = false; };
-    const blur = () => { keys.up = keys.down = keys.left = keys.right = false; };
+    const up = (e: KeyboardEvent) => { if (k(e) === ' ') keys.fire = false; const dir = KEYMAP[k(e)]; if (dir) keys[dir] = false; };
+    const blur = () => { keys.up = keys.down = keys.left = keys.right = keys.fire = false; };
     addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur);
     return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur); };
   }, [set]);
@@ -130,6 +133,8 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
         <Pad />
       </div>
 
+      {ready && !no3d && HUD.map((Egg, i) => <Egg key={i} projects={projects} />)}
+
       <ProjectMap projects={projects} />
       <ProjectPanel project={open ? byslug[open] : null} />
     </>
@@ -137,15 +142,15 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
 }
 
 function Pad() {
-  const pads: [keyof typeof keys, IconName, string][] = [['left', 'left', 'Tourner à gauche'], ['up', 'up', 'Avancer'], ['right', 'right', 'Tourner à droite']];
+  const pads: [keyof typeof keys, IconName, string][] = [['left', 'left', 'Tourner à gauche'], ['up', 'up', 'Avancer'], ['right', 'right', 'Tourner à droite'], ['fire', 'fire', 'Tirer']];
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <div className="pad">
       {pads.map(([k, icon, label], i) => {
-        const on = (e: React.PointerEvent) => { e.preventDefault(); keys[k] = true; useStore.getState().set({ target: null }); refs.current[i]?.classList.add('on'); };
+        const on = (e: React.PointerEvent) => { e.preventDefault(); keys[k] = true; if (k !== 'fire') useStore.getState().set({ target: null }); refs.current[i]?.classList.add('on'); };
         const off = () => { keys[k] = false; refs.current[i]?.classList.remove('on'); };
         return (
-          <button key={k} type="button" aria-label={label} ref={el => { refs.current[i] = el; }}
+          <button key={k} type="button" className={k === 'fire' ? 'fire' : undefined} aria-label={label} ref={el => { refs.current[i] = el; }}
             onPointerDown={on} onPointerUp={off} onPointerLeave={off} onPointerCancel={off} onContextMenu={e => e.preventDefault()}>
             <Icon name={icon} size={22} />
           </button>

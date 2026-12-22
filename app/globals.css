@@ -89,9 +89,10 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px
 .keys dt{font-size:13px;color:var(--text-2)}
 .keys dt span{color:var(--text-3)}
 .keys dd{margin:0;display:flex;gap:3px}
-.pad{display:none;gap:8px}
+.pad{position:relative;display:none;gap:8px}
 .pad button{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:12px;background:var(--pop);box-shadow:var(--shadow);color:var(--text);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);touch-action:none;user-select:none;-webkit-user-select:none;transition:background .1s}
 .pad button.on{background:var(--blue);color:#fff}
+.pad .fire{position:absolute;right:0;bottom:132px;border-radius:50%}
 
 /* --- Étiquettes des planètes -------------------------------------------- */
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}

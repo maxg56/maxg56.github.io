@@ -10,6 +10,8 @@ import { hudEls, labelEls } from '../dom';
 import { Body, bodyPos, reach } from './Bodies';
 import { route, type Pt } from './route';
 import Ship, { flight } from './Ship';
+import Shots from './Shots';
+import { SCENE } from '../eggs';
 import Fleet from './Capitals';
 import { Dust, GasGiant, MilkyWay, Starfield, Sun } from './Backdrop';
 import { SUN, anim } from './kit';
@@ -46,6 +48,8 @@ export default function Universe({ projects }: { projects: Project[] }) {
       {projects.map(p => <Body key={p.slug} p={p} />)}
       <Fleet center={center} />
       <Pilot projects={projects} />
+      <Shots projects={projects} />
+      {SCENE.map((Egg, i) => <Egg key={i} projects={projects} />)}
       <EffectComposer multisampling={0}>
         <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.25} intensity={0.85} radius={0.72} />
         <ToneMapping mode={6} />
@@ -136,7 +140,7 @@ function Pilot({ projects }: { projects: Project[] }) {
     const R = Math.hypot(s.pos.x - center.x, s.pos.z - center.z);
     if (R > limit) { s.pos.x = center.x + ((s.pos.x - center.x) / R) * limit; s.pos.z = center.z + ((s.pos.z - center.z) / R) * limit; s.v *= 0.9; }
 
-    flight.v = s.v; flight.thrust = thrust;
+    flight.v = s.v; flight.thrust = thrust; flight.h = s.h; flight.pos.copy(s.pos);
     s.bank += (turn * 0.45 * Math.min(1, Math.abs(s.v) / 10 + 0.3) - s.bank) * Math.min(1, dt * 4);
     if (ship.current) {
       ship.current.position.copy(s.pos);

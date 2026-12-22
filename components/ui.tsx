@@ -17,6 +17,7 @@ const paths = {
   left: <path d="m15 18-6-6 6-6" />,
   right: <path d="m9 18 6-6-6-6" />,
   up: <path d="m18 15-6-6-6 6" />,
+  fire: <><circle cx="12" cy="12" r="7" /><path d="M12 2v5M12 17v5M2 12h5M17 12h5" /></>,
 };
 
 export type IconName = keyof typeof paths;
