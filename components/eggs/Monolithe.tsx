@@ -9,7 +9,7 @@ import { bodyPos } from '../universe/Bodies';
 import { flight } from '../universe/Ship';
 import { useTarget } from '../universe/Shots';
 import { SUN, anim } from '../universe/kit';
-import { discover } from './secrets';
+import { discover, useSecrets } from './secrets';
 import { slabFrag, slabVert, tripFrag, tripVert, veilFrag, veilVert } from './monolithe.glsl';
 import css from './Monolithe.module.css';
 
@@ -32,6 +32,7 @@ const skip = () => { skipAsked = true; };
 
 const smooth = THREE.MathUtils.smoothstep;
 const headingTo = (x: number, z: number, to: { x: number; z: number }) => Math.atan2(-(to.x - x), -(to.z - z));
+const tag: { el: HTMLElement | null } = { el: null }; // étiquette, placée à chaque image comme celles des planètes
 const listener = (projects: Project[]) => projects.find(p => p.decor === 'ondes');
 
 // Sur le bord atteignable (même limite que le pilotage), au plus près de l'axe du soleil : en arrivant des
@@ -62,7 +63,7 @@ function palette(projects: Project[]) {
   });
 }
 
-export default function Monolithe({ projects }: { projects: Project[] }) {
+export default function Monolithe({ projects, secret }: { projects: Project[]; secret?: Project }) {
   const { camera, scene, size, gl } = useThree();
   const spot = useMemo(() => place(projects), [projects]);
   const slab = useRef<THREE.Mesh>(null), veil = useRef<THREE.Mesh>(null), film = useRef<THREE.Mesh>(null);
@@ -189,7 +190,12 @@ export default function Monolithe({ projects }: { projects: Project[] }) {
     }
     if (t >= back) {
       black = 1; hidden = false;
-      if (!s.moved) leave();
+      if (!s.moved) {
+        leave();
+        // De l'autre côté : la fiche secrète s'ouvre sur le noir, et l'univers revient derrière elle.
+        // L'interface est rendue d'abord, pour que la fiche prenne ensuite le focus.
+        if (secret) { useTrip.setState({ on: false, said: false }); useStore.getState().set({ open: secret.slug }); }
+      }
       alpha = 1 - smooth(t, back + 0.1, end);
       (u.uDoor.value as THREE.Vector4).set(0, 0, 99, 99);
     }
@@ -201,6 +207,19 @@ export default function Monolithe({ projects }: { projects: Project[] }) {
     const said = s.cut < 0 && t > T.say && t < T.hush;
     if (said !== useTrip.getState().said) useTrip.setState({ said });
     if (t >= end) finish();
+  }
+
+  function label() {
+    const el = tag.el; if (!el) return;
+    const v = tools.v.copy(spot.pos).setY(Y + HALF.y + 2).project(camera);
+    const x = (v.x + 1) / 2 * size.width, y = (1 - v.y) / 2 * size.height, w = el.offsetWidth / 2 + 6, h = el.offsetHeight + 6;
+    let vis = v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
+    if (vis) for (const o of document.querySelectorAll('[data-hud]')) {
+      const r = o.getBoundingClientRect();
+      if (o !== el && x - w < r.right && x + w > r.left && y - h < r.bottom && y + 6 > r.top) { vis = false; break; }
+    }
+    el.style.visibility = vis ? 'visible' : 'hidden';
+    el.style.transform = vis ? `translate(${x}px,${y}px) translate(-50%,-100%)` : 'translate(-200vw,0)';
   }
 
   useFrame(({ clock }, raw) => {
@@ -224,6 +243,7 @@ export default function Monolithe({ projects }: { projects: Project[] }) {
       (u.uDir.value as THREE.Vector3).copy(spot.pos).sub(camera.position);
     }
 
+    label();
     if (s.t >= 0) { travel(raw); return; }
     if (st.open || st.map) return;
     if (!s.armed && dist > REARM) s.armed = true;
@@ -254,15 +274,26 @@ export default function Monolithe({ projects }: { projects: Project[] }) {
   );
 }
 
-export function MonolitheHud({ projects }: { projects: Project[] }) {
-  const on = useTrip(s => s.on);
-  return on ? <Trip projects={projects} /> : null;
+export function MonolitheHud({ projects, secret }: { projects: Project[]; secret?: Project }) {
+  const on = useTrip(s => s.on), found = useSecrets(s => s.found.includes('monolithe'));
+  if (on) return <Trip projects={projects} secret={secret} />;
+  // Une fois trouvé, le monolithe porte le nom de ce qu'il cache
+  return secret && found ? (
+    <div className={css.tags} aria-hidden="true">
+      <button type="button" tabIndex={-1} className="label" data-hud style={{ '--c': secret.couleur, visibility: 'hidden' } as React.CSSProperties}
+        ref={el => { tag.el = el; }} onClick={() => useStore.getState().set({ open: secret.slug, target: null })}>
+        <i aria-hidden="true" /><span>{secret.nom}<small>Projet secret</small></span>
+      </button>
+    </div>
+  ) : null;
 }
 
-function Trip({ projects }: { projects: Project[] }) {
+function Trip({ projects, secret }: { projects: Project[]; secret?: Project }) {
   const said = useTrip(s => s.said);
   const box = useRef<HTMLDivElement>(null);
   const to = listener(projects);
+  const text = secret ? ["Vous êtes passé de l'autre côté.", `Projet secret découvert : ${secret.nom}.`]
+    : ['Même le silence contient un signal.', to && `${to.nom} l'écoute, droit devant.`];
 
   useEffect(() => {
     const el = box.current; if (!el) return;
@@ -299,16 +330,16 @@ function Trip({ projects }: { projects: Project[] }) {
     <div ref={box} className={css.trip} role="dialog" aria-modal="true" aria-label="Traversée du monolithe" tabIndex={-1}>
       <div className={said ? `${css.phrase} ${css.on}` : css.phrase} role="status">
         {/* Le texte reste en place pendant qu'il s'efface */}
-        <Phrase show={said} name={to?.nom} />
+        <Phrase show={said} text={text} />
       </div>
       <button type="button" className={css.skip}>Passer<kbd>Échap</kbd></button>
     </div>
   );
 }
 
-function Phrase({ show, name }: { show: boolean; name?: string }) {
+function Phrase({ show, text }: { show: boolean; text: (string | undefined)[] }) {
   const seen = useRef(false);
   if (show) seen.current = true;
   if (!seen.current) return null;
-  return <><p>Même le silence contient un signal.</p>{name && <p>{name} l&apos;écoute, droit devant.</p>}</>;
+  return text.map(t => t && <p key={t}>{t}</p>);
 }

@@ -13,3 +13,6 @@
 /* L'interface normale s'efface, puis revient telle quelle */
 .fade{transition:opacity .9s ease}
 .gone{opacity:0}
+
+/* Même place que #labels : sous les barres de l'interface */
+.tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}

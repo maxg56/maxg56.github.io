@@ -18,7 +18,7 @@ import { SUN, anim } from './kit';
 
 const sunPos = SUN.clone().multiplyScalar(400);
 
-export default function Universe({ projects }: { projects: Project[] }) {
+export default function Universe({ projects, secret }: { projects: Project[]; secret?: Project }) {
   // Centre de la zone de vol : les grands vaisseaux tournent autour.
   const center = useMemo(() => {
     const c = new THREE.Vector3();
@@ -49,7 +49,7 @@ export default function Universe({ projects }: { projects: Project[] }) {
       <Fleet center={center} />
       <Pilot projects={projects} />
       <Shots projects={projects} />
-      {SCENE.map((Egg, i) => <Egg key={i} projects={projects} />)}
+      {SCENE.map((Egg, i) => <Egg key={i} projects={projects} secret={secret} />)}
       <EffectComposer multisampling={0}>
         <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.25} intensity={0.85} radius={0.72} />
         <ToneMapping mode={6} />

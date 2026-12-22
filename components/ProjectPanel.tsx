@@ -9,7 +9,7 @@ import { Icon, ProjectIcon, tone } from './ui';
 
 // La fiche d'un projet, ouverte sur le côté comme une page Notion : couverture, icône,
 // titre, propriétés, puis le contenu du fichier Markdown.
-export default function ProjectPanel({ project: p }: { project: Project | null }) {
+export default function ProjectPanel({ project: p, projects }: { project: Project | null; projects: Project[] }) {
   const set = useStore(s => s.set);
   const no3d = useStore(s => s.no3d);
   if (!p) return null;
@@ -52,7 +52,7 @@ export default function ProjectPanel({ project: p }: { project: Project | null }
         </dl>
         <hr className="divider" />
 
-        <Content html={p.html} />
+        <Content html={p.html} projects={projects} />
 
         {code && p.type !== 'station' && (
           <aside className="callout">
@@ -69,7 +69,7 @@ export default function ProjectPanel({ project: p }: { project: Project | null }
 }
 
 // Le HTML vient des fichiers Markdown du dépôt. Les marqueurs :::nom deviennent des composants React.
-function Content({ html }: { html: string }) {
+function Content({ html, projects }: { html: string; projects: Project[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState<{ el: Element; name: string }[]>([]);
   useLayoutEffect(() => {
@@ -81,7 +81,7 @@ function Content({ html }: { html: string }) {
       <div className="content" ref={ref} dangerouslySetInnerHTML={{ __html: html }} />
       {slots.map(({ el, name }, i) => {
         const W = WIDGETS[name];
-        return W ? createPortal(<W />, el, String(i)) : null;
+        return W ? createPortal(<W projects={projects} />, el, String(i)) : null;
       })}
     </>
   );

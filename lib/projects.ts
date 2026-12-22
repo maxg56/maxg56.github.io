@@ -51,10 +51,11 @@ export function getProjects(): Project[] {
     if (!TYPES.includes(type)) fail(file, `type « ${type} » inconnu. Choix : ${TYPES.join(', ')}.`);
     const decor = (data.decor ?? (type === 'planete' ? 'anneaux' : 'aucun')) as Decor;
     if (!DECORS.includes(decor)) fail(file, `décor « ${decor} » inconnu. Choix : ${DECORS.join(', ')}.`);
-    const body = content.replace(/^:::([\w-]+)\s*$/gm, '<div data-widget="$1"></div>');
+    const body = content.replace(/^:::([\w-]+)[ \t]*$/gm, '<div data-widget="$1"></div>');
     const p: Project = {
       slug: file.replace(/^\d+-/, '').replace(/\.md$/, ''),
       ordre,
+      secret: data.secret === true,
       nom: String(data.nom),
       categorie: String(data.categorie ?? ''),
       type,
@@ -72,7 +73,9 @@ export function getProjects(): Project[] {
     if (!p.titre) p.titre = esc(p.nom);
     return p;
   });
-  return layout(list);
+  // Les fiches secrètes passent à la fin : ni leur rang ni leur place ne décalent les autres.
+  const visibles = list.filter(p => !p.secret).map((p, i) => ({ ...p, ordre: i }));
+  return [...layout(visibles), ...list.filter(p => p.secret)];
 }
 
 // Place automatiquement les planètes sans « position » sur une spirale autour de la première station.
