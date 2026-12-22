@@ -33,6 +33,9 @@ jobs:
         env:
           # Vide pour un dépôt maxg56.github.io, « /nom-du-depot » sinon.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Code du compte GoatCounter (Settings > Secrets and variables > Actions > Variables).
+          # Sans cette variable, le site est publié sans statistiques.
+          NEXT_PUBLIC_GOATCOUNTER: ${{ vars.GOATCOUNTER_CODE }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

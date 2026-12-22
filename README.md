@@ -90,6 +90,22 @@ Si un fichier contient une erreur (type ou décor inconnu, nom manquant),
 Avec un autre nom de dépôt, le site sera sur `https://maxg56.github.io/nom-du-depot/` :
 le workflow s'en occupe tout seul.
 
+## Statistiques de visite
+
+Le site compte les visites avec [GoatCounter](https://www.goatcounter.com) : arrivées sur
+le site et ouverture de chaque fiche (`/projets/<nom>`), avec la provenance, le pays et
+le navigateur. Les visiteurs restent anonymes.
+
+1. Créez un compte sur https://www.goatcounter.com/signup et choisissez un code
+   (`moncode` donne `moncode.goatcounter.com`).
+2. Dans le dépôt : Settings > Secrets and variables > Actions > Variables, créez
+   `GOATCOUNTER_CODE` avec ce code, puis relancez le workflow.
+3. Les chiffres sont sur `https://moncode.goatcounter.com`.
+
+Pour ne pas compter vos propres visites, ouvrez une fois
+https://maxg56.github.io/#toggle-goatcounter dans chacun de vos navigateurs (la même
+adresse réactive le comptage). Les visites sur `localhost` ne sont jamais comptées.
+
 ## Où est quoi
 
 | Dossier | Contenu |
@@ -101,5 +117,6 @@ le workflow s'en occupe tout seul.
 | `components/universe/Backdrop.tsx` | le ciel : étoiles, Voie lactée, soleil, géante gazeuse, poussière |
 | `components/universe/kit.ts` | textures de coque, matériaux et formes partagés |
 | `app/globals.css` | l'interface, dans le style de Notion (mode sombre) |
+| `components/Stats.tsx` | le comptage des visites (GoatCounter) |
 | `components/widgets/` | composants interactifs insérés dans les fiches |
 | `data/` | les Q-tables entraînées de Learn2Slither |
