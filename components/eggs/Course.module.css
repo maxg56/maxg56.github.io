@@ -1,0 +1,27 @@
+/* Sous la barre du haut, pour ne couvrir ni les boutons ni la planète visée. */
+.top{position:fixed;z-index:3;left:14px;right:14px;top:calc(max(14px,env(safe-area-inset-top)) + 70px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.top>*{pointer-events:auto;max-width:100%;animation:in .25s var(--ease)}
+.top>.message{pointer-events:none}
+.top>.bar,.top>.end,.top>.message{background:rgba(30,30,31,.93)} /* plus opaque : les portes brillent juste derrière */
+.bar{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px}
+.time{min-width:4.3em;font:600 24px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:#fff}
+.info{display:flex;flex-direction:column;min-width:7.4em;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dim{color:var(--text-2)}
+.ahead{color:#6fcf97}
+.behind{color:#ff9a8d}
+.hint{font-size:14px;line-height:1.35}
+.message{padding:9px 14px;font-size:14px;text-align:center}
+.end{display:flex;align-items:center;gap:28px;padding:14px 14px 14px 20px;font-size:13px}
+.end .ahead,.end .behind{margin-left:8px}
+.final{font:600 32px/1.25 var(--mono);font-variant-numeric:tabular-nums;color:#fff}
+.actions{display:flex;flex-direction:column;gap:6px}
+/* Repère vers la porte suivante quand elle est hors champ */
+.arrow{position:fixed;z-index:1;left:50%;top:50%;visibility:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:#ffd08a;text-shadow:0 1px 4px #000}
+.arrow svg{fill:#ffb84d;filter:drop-shadow(0 1px 5px rgba(0,0,0,.7))}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:760px){
+  .top{top:calc(max(14px,env(safe-area-inset-top)) + 126px)}
+  .bar{gap:10px;padding-left:12px}
+  .time{font-size:20px}
+  .end{gap:16px}
+}
