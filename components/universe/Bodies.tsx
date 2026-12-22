@@ -7,7 +7,7 @@ import type { Project } from '@/lib/types';
 import { useStore } from '../store';
 import { anim, atmosphereMaterial, canvas, rand, torusGeo, useMats } from './kit';
 import { B, Lamp, T, WHITE } from './Parts';
-import { AnneauxEgg, BullesEgg, CeintureEgg, GlobeEgg, Impact, LunesEgg, NotesFollow, OndesEgg, PierresEgg, ReseauEgg, SerpentEgg, StationEgg } from '../eggs/Planetes';
+import { AnneauxEgg, BullesEgg, GlobeEgg, Impact, LunesEgg, NotesFollow, OndesEgg, PierresEgg, ReseauEgg, SerpentEgg, StationEgg } from '../eggs/Planetes';
 
 export { anim };
 const TAU = Math.PI * 2;
@@ -179,7 +179,6 @@ function Belt({ p }: { p: Project }) {
           {r.glow ? <Glow color={p.couleur} k={1.6} /> : <meshStandardMaterial color={k % 2 ? '#56544f' : '#7a7770'} roughness={0.95} flatShading />}
         </mesh>
       ))}
-      <CeintureEgg color={p.couleur} />
     </group>
   );
 }

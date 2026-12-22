@@ -422,44 +422,6 @@ export function ReseauEgg({ r, color }: Props) {
   );
 }
 
-// --- Fondamentaux : le caillou touché revient à sa place par descente de gradient, un pas à la fois -------------
-const ROCKS = 26;
-export function CeintureEgg({ color }: { color: string }) {
-  const ref = useGroup();
-  const S = useRef(Array.from({ length: ROCKS }, () => ({ t: -1, step: 0, home: null as THREE.Vector3 | null, off: new THREE.Vector3(), want: new THREE.Vector3() })));
-  const said = useRef(99);
-  const rocks = () => siblings(ref.current).slice(0, ROCKS);
-  useItems(ref, {
-    r: 0, R: 15, tol: k => (k % 6 ? 2 : 3), items: rocks,
-    hit: (k, at) => {
-      const s = S.current[k], m = rocks()[k];
-      s.home ??= m.position.clone();
-      s.t = s.step = 0;
-      s.want.copy(s.home).setY(0).setLength(4.5).setY(6 + (k % 3) * 1.5);
-      burst(at, '#cfc6e6', 10, 9);
-      if (said.current < 8) return;
-      said.current = 0;
-      say(at, 'Descente de gradient : retour au minimum.', color);
-    },
-  });
-  useTick(dt => {
-    said.current += dt;
-    S.current.forEach((s, k) => {
-      if (s.t < 0 || !s.home) return;
-      const m = rocks()[k];
-      s.t += dt;
-      const step = Math.floor(Math.max(0, s.t - 0.5) / 0.42);
-      if (step > s.step) { s.step = step; s.want.multiplyScalar(0.6); } // des pas de plus en plus petits
-      if (step > 13) { s.t = -1; s.off.set(0, 0, 0); } else s.off.lerp(s.want, Math.min(1, dt * 11));
-      m.position.copy(s.home).add(s.off);
-      if (s.t >= 0) { m.rotation.x += dt * s.off.length() * 0.25 * anim; m.rotation.y += dt * s.off.length() * 0.2 * anim; }
-      else m.rotation.set(k, k * 2, 0);
-      light(m, color, s.t < 0 ? 0 : Math.min(1, s.off.length() / 5) * 1.3);
-    });
-  });
-  return <group ref={ref} />;
-}
-
 // --- Stations : un éclair fait le tour de l'anneau, puis la station répond -----------------------------------------
 // L'accueil émet des ondes radio (contact) ; l'atelier met une capsule en service (déploiement).
 const LAP = 1.5, REPLY = 4.4;
