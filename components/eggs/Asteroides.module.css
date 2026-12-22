@@ -8,6 +8,14 @@
 .hot dd{color:#ffb067;animation:bump .25s var(--ease)}
 .bar{position:absolute;left:0;right:0;bottom:-4px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
 .bar b{display:block;height:100%;background:#ffb067;transform:scaleX(0);transform-origin:0 0}
+/* Même jauge et mêmes flèches que le combat contre les drones */
+.stats .pips{display:flex;align-items:center;gap:3px;height:23px}
+.pips i{width:7px;height:14px;border-radius:2px;background:rgba(255,255,255,.13)}
+.pips .ok{background:var(--blue)}
+.pips .low{background:#e8973a}
+.jolt{animation:jolt .35s var(--ease)}
+.marks{position:fixed;inset:0;z-index:1;pointer-events:none}
+.marks i{position:absolute;left:-11px;top:-9px;width:22px;height:18px;visibility:hidden;background:#ff9a4a;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
 .end{gap:28px;padding:12px 12px 12px 18px}
 .total{font:700 26px/1.25 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .total small{font:400 14px var(--sans);letter-spacing:0;color:var(--text-2)}
@@ -18,6 +26,7 @@
 .pops{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .pops span{position:absolute;left:0;top:0;opacity:0;font:700 18px/1 var(--sans);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 @keyframes in{from{opacity:0}}
+@keyframes jolt{30%{transform:translateX(-4px)}65%{transform:translateX(3px)}}
 @keyframes bump{from{transform:scale(1.35)}}
 .hot dd{transform-origin:0 60%}
 /* Sous les deux lignes de la barre du haut */
@@ -25,5 +34,7 @@
   .hud{top:calc(max(14px,env(safe-area-inset-top)) + 122px);padding-left:12px}
   .note{top:calc(max(14px,env(safe-area-inset-top)) + 194px)}
   .stats{gap:14px}
+  .stats .best{display:none}
+  .pips i{width:5px}
   .end{gap:16px;padding-left:16px}
 }

@@ -125,8 +125,9 @@ function Pilot({ projects }: { projects: Project[] }) {
       s.v = Math.max(-14, Math.min(48, s.v));
     }
     s.h += turn * 1.9 * dt;
-    s.pos.x += -Math.sin(s.h) * s.v * dt;
-    s.pos.z += -Math.cos(s.h) * s.v * dt;
+    s.pos.x += (flight.kx - Math.sin(s.h) * s.v) * dt;
+    s.pos.z += (flight.kz - Math.cos(s.h) * s.v) * dt;
+    flight.kx *= Math.exp(-3.5 * dt); flight.kz *= Math.exp(-3.5 * dt);
 
     // Altitude : suit doucement celle de la planète la plus proche
     let closest = bodies[0], cd = Infinity;

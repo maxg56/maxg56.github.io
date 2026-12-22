@@ -6,7 +6,8 @@ import { useMats } from './kit';
 import { B, Engine, GREEN, Lamp, RED, T, WHITE } from './Parts';
 
 // État du vaisseau, écrit par le pilotage à chaque image et lu par les réacteurs, les tirs et les surprises.
-export const flight = { v: 0, thrust: 0, h: 0, pos: new THREE.Vector3(0, 0, 56) };
+// kx, kz : élan donné par un choc, qui s'amortit tout seul.
+export const flight = { v: 0, thrust: 0, h: 0, kx: 0, kz: 0, pos: new THREE.Vector3(0, 0, 56) };
 const power = () => Math.min(1, 0.25 + Math.abs(flight.v) / 40 + Math.max(0, flight.thrust) * 0.3);
 
 // Aile delta vue de dessus (x, y), y vers l'avant ; extrudée puis couchée.
