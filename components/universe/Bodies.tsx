@@ -7,7 +7,7 @@ import type { Project } from '@/lib/types';
 import { useStore } from '../store';
 import { anim, atmosphereMaterial, canvas, rand, torusGeo, useMats } from './kit';
 import { B, Lamp, T, WHITE } from './Parts';
-import { AnneauxEgg, BullesEgg, CeintureEgg, GlobeEgg, Impact, LunesEgg, NotesFollow, OndesEgg, PierresEgg, ReseauEgg, SerpentEgg, StationEgg } from '../eggs/Planetes';
+import { AnneauxEgg, BullesEgg, GlobeEgg, Impact, LunesEgg, NotesFollow, OndesEgg, PierresEgg, ReseauEgg, SerpentEgg, StationEgg } from '../eggs/Planetes';
 
 export { anim };
 const TAU = Math.PI * 2;
@@ -172,14 +172,13 @@ function Belt({ p }: { p: Project }) {
     return { pos: [Math.cos(a) * d, Math.sin(k * 2.3) * 2, Math.sin(a) * d] as [number, number, number], s: big ? 2.2 : 0.6 + (k % 3) * 0.4, glow: k % 7 === 3 };
   }), []);
   return (
-    <group ref={spin}>
+    <group ref={spin} name="ceinture">{/* retrouvée par ce nom dans eggs/AsteroidesScene */}
       {rocks.map((r, k) => (
         <mesh key={k} position={r.pos} rotation={[k, k * 2, 0]}>
           <icosahedronGeometry args={[r.s, 0]} />
           {r.glow ? <Glow color={p.couleur} k={1.6} /> : <meshStandardMaterial color={k % 2 ? '#56544f' : '#7a7770'} roughness={0.95} flatShading />}
         </mesh>
       ))}
-      <CeintureEgg color={p.couleur} />
     </group>
   );
 }
