@@ -172,7 +172,7 @@ function Belt({ p }: { p: Project }) {
     return { pos: [Math.cos(a) * d, Math.sin(k * 2.3) * 2, Math.sin(a) * d] as [number, number, number], s: big ? 2.2 : 0.6 + (k % 3) * 0.4, glow: k % 7 === 3 };
   }), []);
   return (
-    <group ref={spin}>
+    <group ref={spin} name="ceinture">{/* retrouvée par ce nom dans eggs/AsteroidesScene */}
       {rocks.map((r, k) => (
         <mesh key={k} position={r.pos} rotation={[k, k * 2, 0]}>
           <icosahedronGeometry args={[r.s, 0]} />
