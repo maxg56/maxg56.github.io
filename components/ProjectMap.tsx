@@ -11,11 +11,13 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export default function ProjectMap({ projects }: { projects: Project[] }) {
   const { map, no3d, open, set, go } = useStore();
   if (!map || open) return null;
-  return <QuickFind projects={projects} no3d={no3d} go={go} onClose={no3d ? undefined : () => set({ map: false })} />;
+  // Une fiche secrète n'a pas de planète où aller : elle s'ouvre sur place
+  const pick = (p: Project) => (p.secret ? set({ open: p.slug, map: false, target: null }) : go(p.slug));
+  return <QuickFind projects={projects} no3d={no3d} go={pick} onClose={no3d ? undefined : () => set({ map: false })} />;
 }
 
 function QuickFind({ projects, no3d, go, onClose }: {
-  projects: Project[]; no3d: boolean; go: (slug: string) => void; onClose?: () => void;
+  projects: Project[]; no3d: boolean; go: (p: Project) => void; onClose?: () => void;
 }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
@@ -36,7 +38,7 @@ function QuickFind({ projects, no3d, go, onClose }: {
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSel(i => Math.min(found.length - 1, i + 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(i => Math.max(0, i - 1)); }
-    else if (e.key === 'Enter' && active) { e.preventDefault(); go(active.slug); }
+    else if (e.key === 'Enter' && active) { e.preventDefault(); go(active); }
   };
 
   return (
@@ -56,10 +58,10 @@ function QuickFind({ projects, no3d, go, onClose }: {
           {found.map((p, i) => (
             <li key={p.slug} role="presentation">
               <button id={`qf-${p.slug}`} type="button" role="option" tabIndex={-1} aria-selected={p === active}
-                className="qf-row" onMouseMove={() => setSel(i)} onClick={() => go(p.slug)}>
+                className="qf-row" onMouseMove={() => setSel(i)} onClick={() => go(p)}>
                 <ProjectIcon p={p} size={28} />
-                <span className="qf-main"><b>{p.nom}</b><span>{p.categorie}</span></span>
-                <span className="qf-tags">{p.technos.slice(0, 3).map(t => <span key={t} className="tag">{t}</span>)}</span>
+                <span className="qf-main"><b>{p.nom}</b><span>{p.secret ? `Projet secret, ${p.categorie.toLowerCase()}` : p.categorie}</span></span>
+                <span className="qf-tags">{p.secret && <span className="tag t-purple">Secret</span>}{p.technos.slice(0, 3).map(t => <span key={t} className="tag">{t}</span>)}</span>
                 <span className="qf-go"><Icon name="enter" /></span>
               </button>
             </li>
@@ -69,7 +71,7 @@ function QuickFind({ projects, no3d, go, onClose }: {
       </div>
       <div className="qf-foot" aria-hidden="true">
         <span><kbd>↑</kbd><kbd>↓</kbd>Naviguer</span>
-        <span><kbd>↵</kbd>{no3d ? 'Ouvrir la fiche' : 'Y aller en pilote automatique'}</span>
+        <span><kbd>↵</kbd>{no3d || active?.secret ? 'Ouvrir la fiche' : 'Y aller en pilote automatique'}</span>
         {!no3d && <span><kbd>Échap</kbd>Fermer</span>}
       </div>
     </Modal>

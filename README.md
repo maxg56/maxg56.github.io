@@ -41,6 +41,9 @@ Le premier paragraphe sert d'introduction.
 Le reste est du Markdown normal : listes, **gras**, liens…
 ```
 
+Avec `secret: true` dans l'en-tête, la fiche n'a pas de planète et n'apparaît nulle part : elle s'ouvre
+au bout de la traversée du monolithe, puis rejoint la carte des projets (la première fiche secrète, s'il y en a plusieurs).
+
 ### Décors disponibles
 
 | Décor | Ce qu'il dessine |
@@ -73,8 +76,8 @@ Des chiffres clés en grand :
     3: modèles comparés
     ```
 
-Un composant interactif, sur une ligne seule : `:::serpent` (le jeu Learn2Slither)
-ou `:::eeg` (les schémas EEG). Pour en créer un nouveau, ajoutez un composant React
+Un composant interactif, sur une ligne seule : `:::serpent` (le jeu Learn2Slither),
+`:::eeg` (les schémas EEG) ou `:::itineraire` (le calcul du pilote automatique). Pour en créer un nouveau, ajoutez un composant React
 dans `components/widgets/` et déclarez-le dans `components/widgets/index.ts`.
 
 Si un fichier contient une erreur (type ou décor inconnu, nom manquant),

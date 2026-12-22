@@ -4,6 +4,7 @@ export type Decor = 'serpent' | 'ondes' | 'lunes' | 'bulles' | 'globe' | 'anneau
 export interface Project {
   slug: string;
   ordre: number;
+  secret: boolean; // hors de l'univers et de la carte tant que le monolithe n'a pas été traversé
   nom: string;
   categorie: string;
   type: ProjectType;

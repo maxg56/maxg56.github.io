@@ -1,10 +1,11 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Project } from '@/lib/types';
 import { keys, useStore } from './store';
 import { hudEls, labelEls } from './dom';
 import { HUD } from './eggs';
+import { useSecrets } from './eggs/secrets';
 import ProjectMap from './ProjectMap';
 import ProjectPanel from './ProjectPanel';
 import { Icon, type IconName } from './ui';
@@ -26,9 +27,13 @@ function hasWebGL() {
   } catch { return false; }
 }
 
-export default function Portfolio({ projects }: { projects: Project[] }) {
+export default function Portfolio({ projects: all }: { projects: Project[] }) {
   const { open, map, near, no3d, ready, target, set } = useStore();
-  const byslug = Object.fromEntries(projects.map(p => [p.slug, p]));
+  // Les fiches secrètes ne rejoignent la carte qu'une fois le monolithe traversé, et n'ont jamais de planète.
+  const projects = useMemo(() => all.filter(p => !p.secret), [all]);
+  const secrets = useMemo(() => all.filter(p => p.secret), [all]);
+  const found = useSecrets(s => s.found.includes('monolithe'));
+  const byslug = Object.fromEntries(all.map(p => [p.slug, p]));
   const github = projects.find(p => p.type === 'station')?.liens.find(l => l.url.includes('github.com'));
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      {ready && !no3d && <Universe projects={projects} />}
+      {ready && !no3d && <Universe projects={projects} secret={secrets[0]} />}
 
       <div id="labels" aria-hidden="true">
         {!no3d && projects.map(p => (
@@ -133,10 +138,10 @@ export default function Portfolio({ projects }: { projects: Project[] }) {
         <Pad />
       </div>
 
-      {ready && !no3d && HUD.map((Egg, i) => <Egg key={i} projects={projects} />)}
+      {ready && !no3d && HUD.map((Egg, i) => <Egg key={i} projects={projects} secret={secrets[0]} />)}
 
-      <ProjectMap projects={projects} />
-      <ProjectPanel project={open ? byslug[open] : null} />
+      <ProjectMap projects={found ? [...projects, ...secrets] : projects} />
+      <ProjectPanel project={open ? byslug[open] : null} projects={projects} />
     </>
   );
 }
