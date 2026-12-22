@@ -86,7 +86,9 @@ function Pilot({ projects }: { projects: Project[] }) {
 
   useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.05), s = S.current, st = useStore.getState();
-    const flying = !st.open && !st.map;
+    const flying = !st.open && !st.map && !flight.held;
+    const warp = flight.warp;
+    if (warp) { s.pos.x = warp.x; s.pos.z = warp.z; s.h = warp.h; s.v = warp.v; flight.warp = null; }
     const target = st.target ? bodies.find(b => b.p.slug === st.target) ?? null : null;
     const dist = (b: { v: THREE.Vector3 }) => Math.hypot(b.v.x - s.pos.x, b.v.z - s.pos.z);
     const bearing = (b: { v: THREE.Vector3 }) => Math.atan2(-(b.v.x - s.pos.x), -(b.v.z - s.pos.z));
@@ -121,7 +123,7 @@ function Pilot({ projects }: { projects: Project[] }) {
       s.v *= Math.exp(-3 * dt);
     } else {
       s.v += thrust * 30 * dt;
-      s.v *= Math.exp(-0.85 * dt);
+      s.v *= Math.exp(-(0.85 + flight.drag) * dt);
       s.v = Math.max(-14, Math.min(48, s.v));
     }
     s.h += turn * 1.9 * dt;
@@ -153,8 +155,8 @@ function Pilot({ projects }: { projects: Project[] }) {
     const back = tmp.set(Math.sin(s.h), 0, Math.cos(s.h));
     const far = innerWidth < 700 ? 25 : 21;
     const c = cam.current;
-    c.pos.lerp(new THREE.Vector3(s.pos.x + back.x * far, s.pos.y + 8, s.pos.z + back.z * far), 1 - Math.exp(-3 * dt));
-    c.look.lerp(new THREE.Vector3(s.pos.x - back.x * 9, s.pos.y + 1, s.pos.z - back.z * 9), 1 - Math.exp(-5 * dt));
+    c.pos.lerp(new THREE.Vector3(s.pos.x + back.x * far, s.pos.y + 8, s.pos.z + back.z * far), warp?.cut ? 1 : 1 - Math.exp(-3 * dt));
+    c.look.lerp(new THREE.Vector3(s.pos.x - back.x * 9, s.pos.y + 1, s.pos.z - back.z * 9), warp?.cut ? 1 : 1 - Math.exp(-5 * dt));
     camera.position.copy(c.pos);
     camera.lookAt(c.look);
     const pc = camera as THREE.PerspectiveCamera;

@@ -1,0 +1,15 @@
+/* La traversée recouvre tout : elle reçoit les clics et n'affiche que deux textes discrets. */
+.trip{position:fixed;inset:0;z-index:10;outline:none;cursor:default;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.phrase{position:absolute;left:0;right:0;bottom:max(17vh,110px);padding:0 28px;text-align:center;text-wrap:balance;opacity:0;transition:opacity 1.4s ease}
+@media (max-width:760px){.phrase{bottom:25.5vh}} /* au-dessus du reflet de l'éclipse */
+.phrase.on{opacity:1}
+.phrase p{font:500 clamp(19px,2vw,25px)/1.4 var(--sans);letter-spacing:-.005em;color:rgba(255,255,255,.94);text-shadow:0 1px 18px rgba(0,0,0,.55)}
+.phrase p+p{margin-top:8px;font:400 14px/1.5 var(--sans);letter-spacing:0;color:rgba(255,255,255,.72)}
+.skip{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:0;border-radius:6px;background:none;color:rgba(255,255,255,.62);font:400 13px/1 var(--sans);text-shadow:0 0 8px rgba(0,0,0,.7);animation:late 1.2s ease 1.4s both}
+.skip:hover{color:#fff}
+@keyframes late{from{opacity:0}}
+@media (pointer:coarse){.skip kbd{display:none}.skip{height:44px}}
+
+/* L'interface normale s'efface, puis revient telle quelle */
+.fade{transition:opacity .9s ease}
+.gone{opacity:0}
