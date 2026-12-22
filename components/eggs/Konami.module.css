@@ -1,0 +1,34 @@
+.logo{touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.logo:active{transform:scale(.92)}
+
+.slot{position:fixed;z-index:3;top:88px;left:0;right:0;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 14px;font-size:14px;line-height:1.35;animation:in .25s var(--ease)}
+.toast b{display:block;font-weight:600}
+.toast small{font-size:13px;color:var(--text-2)}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+
+/* Sélecteur : un simple bouton au-dessus de la boussole, déplié vers le haut */
+.picker{position:fixed;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 80px);display:flex;flex-direction:column-reverse;gap:2px;padding:4px}
+.picker button{display:flex;align-items:center;gap:10px;height:32px;padding:0 12px 0 7px;border:0;border-radius:6px;background:transparent;color:var(--text-2);font:500 13px/1 var(--sans);text-align:left;transition:background .12s,color .12s}
+.picker button:hover{background:var(--hover);color:var(--text)}
+.picker .toggle{width:32px;padding:0 7px}
+.picker .option[aria-pressed=true]{background:var(--press);color:var(--text)}
+
+.dot{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.original{background:linear-gradient(145deg,#f3f3f1 45%,#9cc6ff)}
+.or{background:linear-gradient(145deg,#fff0b8,#e0a030 45%,#6e430c)}
+.neon{background:radial-gradient(circle,#0a0614 42%,transparent 44%),linear-gradient(90deg,#19e8ff,#ff2fd0)}
+.matrice{background:repeating-linear-gradient(90deg,#021207 0 3px,#2bff7a 3px 5px)}
+.retro{border-radius:3px;background:conic-gradient(#e8383d 25%,#f4f1e4 0 50%,#2f6df0 0 75%,#ffd23e 0)}
+
+@media (pointer:coarse){
+  .picker button{height:40px}
+  .picker .toggle{width:40px;padding:0 11px}
+}
+/* Écran étroit : au-dessus du bouton « Entrer », et pastilles seules pour ne pas cacher le vaisseau */
+@media (max-width:760px){
+  .slot{top:134px}
+  .picker{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 140px)}
+  .picker .option{width:40px;padding:0 11px}
+  .option span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

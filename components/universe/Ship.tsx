@@ -1,19 +1,22 @@
 'use client';
 import * as THREE from 'three';
-import { forwardRef, useMemo } from 'react';
+import { forwardRef, useMemo, useRef, type ComponentProps } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Trail } from '@react-three/drei';
 import { useMats } from './kit';
-import { B, Engine, GREEN, Lamp, RED, T, WHITE } from './Parts';
+import { useSkin } from './skin';
+import { B, Engine, GREEN, Lamp, RED, T, WHITE, type V3 } from './Parts';
 
 // État du vaisseau, écrit par le pilotage à chaque image et lu par les réacteurs, les tirs et les surprises.
 // kx, kz : élan donné par un choc, qui s'amortit tout seul.
 // Les surprises peuvent agir sur le vol : held fige les commandes, drag freine, warp déplace le vaisseau
 // à l'image suivante (cut : la caméra saute avec lui au lieu de le rejoindre).
+// roll : un tonneau ajouté à l'inclinaison du pilotage.
 export const flight = {
-  v: 0, thrust: 0, h: 0, kx: 0, kz: 0, pos: new THREE.Vector3(0, 0, 56),
+  v: 0, thrust: 0, h: 0, roll: 0, kx: 0, kz: 0, pos: new THREE.Vector3(0, 0, 56),
   held: false, drag: 0, warp: null as { x: number; z: number; h: number; v: number; cut: boolean } | null,
 };
-const power = () => Math.min(1, 0.25 + Math.abs(flight.v) / 40 + Math.max(0, flight.thrust) * 0.3);
+export const power = () => Math.min(1, 0.25 + Math.abs(flight.v) / 40 + Math.max(0, flight.thrust) * 0.3);
 
 // Aile delta vue de dessus (x, y), y vers l'avant ; extrudée puis couchée.
 function wingGeo() {
@@ -31,12 +34,25 @@ function wingGeo() {
   return g;
 }
 
-// Vaisseau du joueur, orienté vers -Z.
-const Ship = forwardRef<THREE.Group>(function Ship(_, ref) {
+// Traînée accrochée au point p. Elle naît là où est le vaisseau : sans cela, changer d'apparence
+// en vol tirerait un trait depuis le centre du monde.
+export function Wake({ p, ...trail }: { p: V3 } & ComponentProps<typeof Trail>) {
+  const at = useRef<THREE.Group>(null);
+  const target = useRef<THREE.Object3D>(null!);
+  if (!target.current) {
+    const o = target.current = new THREE.Object3D();
+    o.position.copy(flight.pos);
+    o.getWorldPosition = v => at.current ? at.current.getWorldPosition(v) : v.copy(flight.pos);
+  }
+  return <><group ref={at} position={p} /><Trail {...trail} target={target} /></>;
+}
+
+// Vaisseau d'origine, orienté vers -Z.
+function Original() {
   const M = useMats();
   const wing = useMemo(wingGeo, []);
   return (
-    <group ref={ref}>
+    <group>
       <mesh geometry={wing} material={M.plain} />
       {/* Fuselage et cockpit */}
       <mesh position={[0, 0.32, -0.1]} rotation-x={Math.PI / 2} scale={[1, 1, 0.6]} material={M.plain}>
@@ -56,9 +72,7 @@ const Ship = forwardRef<THREE.Group>(function Ship(_, ref) {
           </group>
           <B s={[1.4, 0.06, 0.18]} p={[s * 2.6, 0.2, -0.3]} m="paint" t={4} />
           <Engine p={[s * 1.18, 0.16, 3.1]} r={0.6} len={3.6} k={2} glowK={0.35} power={power} />
-          <Trail width={0.9} length={6} color="#9cc6ff" attenuation={w => w * w} decay={1.2}>
-            <mesh position={[s * 1.18, 0.16, 3.8]}><sphereGeometry args={[0.05, 4, 4]} /><meshBasicMaterial visible={false} /></mesh>
-          </Trail>
+          <Wake p={[s * 1.18, 0.16, 3.8]} width={0.9} length={6} color="#9cc6ff" attenuation={w => w * w} decay={1.2} />
         </group>
       ))}
       <Lamp p={[-4.05, 0.05, 2.3]} c={RED} size={1.4} />
@@ -67,6 +81,14 @@ const Ship = forwardRef<THREE.Group>(function Ship(_, ref) {
       <pointLight position={[0, 1.2, 4.2]} color="#9cc6ff" intensity={14} distance={14} decay={1.8} />
     </group>
   );
+}
+
+// Vaisseau du joueur : l'original, ou l'apparence choisie.
+const Ship = forwardRef<THREE.Group>(function Ship(_, ref) {
+  const Look = useSkin(s => s.skin?.Ship) ?? Original;
+  const roll = useRef<THREE.Group>(null);
+  useFrame(() => { if (roll.current) roll.current.rotation.z = flight.roll; });
+  return <group ref={ref}><group ref={roll}><Look /></group></group>;
 });
 
 export default Ship;

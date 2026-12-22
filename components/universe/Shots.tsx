@@ -7,6 +7,7 @@ import { keys, useStore } from '../store';
 import { discover } from '../eggs/secrets';
 import { bodyPos } from './Bodies';
 import { flight } from './Ship';
+import { useSkin } from './skin';
 
 // Les tirs du vaisseau. Pour rendre un objet touchable, un composant de la scène appelle
 // useTarget(tir => …) et renvoie true si le tir l'a touché (le tir disparaît alors).
@@ -51,6 +52,8 @@ export default function Shots({ projects }: { projects: Project[] }) {
   const bolts = useRef<THREE.InstancedMesh>(null), dots = useRef<THREE.InstancedMesh>(null);
   const wait = useRef(0);
   const boltMat = useMemo(() => { const m = glow(); m.color.set('#6fc3ff').multiplyScalar(3); return m; }, []);
+  const boltGeo = useMemo(() => new THREE.BoxGeometry(0.22, 0.22, 3.4), []);
+  const skin = useSkin(s => s.skin);
   const dotMat = useMemo(glow, []);
   // Les planètes et les stations arrêtent les tirs ; la ceinture les laisse passer.
   const solids = useMemo(() => projects.filter(p => p.type !== 'ceinture')
@@ -75,7 +78,7 @@ export default function Shots({ projects }: { projects: Project[] }) {
         s.life -= dt;
         let gone = s.life <= 0;
         if (!gone) for (const t of targets) if (t(s)) { gone = true; break; }
-        if (!gone) for (const b of solids) if (touches(s, b.v, b.r)) { burst(near); gone = true; break; }
+        if (!gone) for (const b of solids) if (touches(s, b.v, b.r)) { burst(near, skin?.spark); gone = true; break; }
         if (gone) shots.splice(i, 1);
       }
     }
@@ -105,7 +108,7 @@ export default function Shots({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <instancedMesh ref={bolts} args={[undefined, boltMat, MAX]} frustumCulled={false}><boxGeometry args={[0.22, 0.22, 3.4]} /></instancedMesh>
+      <instancedMesh ref={bolts} args={[undefined, undefined, MAX]} geometry={skin?.bolt.geometry ?? boltGeo} material={skin?.bolt.material ?? boltMat} frustumCulled={false} />
       <instancedMesh ref={dots} args={[undefined, dotMat, SPARKS]} frustumCulled={false}><octahedronGeometry args={[0.28, 0]} /></instancedMesh>
     </>
   );
