@@ -24,7 +24,7 @@ export const PAGES: Record<Secret, Page> = {
   },
   asteroides: {
     nom: 'Chasse aux astéroïdes',
-    phrase: 'Soixante secondes pour faire le ménage dans la ceinture.',
+    phrase: 'Soixante secondes pour faire le ménage dans la ceinture. Le bouclier tient cinq points.',
     rejouer: 'Tirez sur la ceinture « Fondamentaux data ».',
     indices: [
       'Toutes les roches ne sont pas là pour décorer.',
@@ -45,13 +45,13 @@ export const PAGES: Record<Secret, Page> = {
     icone: <><path d="M5 21V4M5 4h13l-3 4 3 4H5" /></>,
   },
   drones: {
-    nom: 'Balise au feu rouge',
-    phrase: "Elle dormait à l'écart. Ses drones aussi.",
-    rejouer: "Tirez sur la balise au feu rouge, à l'écart des planètes.",
+    nom: 'Épave au feu rouge',
+    phrase: 'Ses drones ne faisaient que dormir.',
+    rejouer: "Tirez cinq fois sur l'épave au feu rouge, sur la route d'insta-analyse.",
     indices: [
-      "À l'écart des planètes, quelque chose veille.",
-      'Un feu rouge brille loin des routes habituelles.',
-      "Cherchez la balise au feu rouge, à l'écart, et tirez dessus. Vous aurez de la compagnie.",
+      'Un feu rouge clignote dans le noir. Quelque chose veille.',
+      "L'épave d'un vaisseau dérive entre les planètes. Elle n'est pas vide.",
+      "Cherchez l'épave sur la route d'insta-analyse et tirez cinq fois dessus. Vous aurez de la compagnie.",
     ],
     icone: <><rect x="8" y="9" width="8" height="6" rx="2" /><path d="m8 10-3-3M16 10l3-3M8 14l-3 3M16 14l3 3" /><circle cx="4" cy="6" r="1.8" /><circle cx="20" cy="6" r="1.8" /><circle cx="4" cy="18" r="1.8" /><circle cx="20" cy="18" r="1.8" /></>,
   },
@@ -68,8 +68,8 @@ export const PAGES: Record<Secret, Page> = {
   },
   monolithe: {
     nom: 'Monolithe',
-    phrase: 'Noir, lisse, parfaitement droit. Il était là avant vous.',
-    rejouer: 'Retournez le voir, au bord de la zone de vol.',
+    phrase: "Noir, lisse, parfaitement droit. Et quelque chose de l'autre côté.",
+    rejouer: 'Retournez le voir, au bord de la zone de vol. Ce qu\'il cachait est dans la carte des projets.',
     indices: [
       "Quelque chose de très noir se confond avec l'espace.",
       "Le bord de la zone de vol n'est pas aussi vide qu'il en a l'air.",
@@ -80,7 +80,7 @@ export const PAGES: Record<Secret, Page> = {
   konami: {
     nom: 'Code Konami',
     phrase: "Un vieux réflexe de joueur, et le vaisseau change d'allure.",
-    rejouer: 'Au clavier : ↑ ↑ ↓ ↓ ← → ← → B A. Au tactile, refaites le même geste.',
+    rejouer: 'Au clavier : ↑ ↑ ↓ ↓ ← → ← → B A. Au tactile : cinq touches rapides sur le logo.',
     indices: [
       'Certains joueurs connaissent une suite de touches par cœur.',
       'Haut, haut, bas, bas… La suite est célèbre.',

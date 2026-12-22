@@ -25,10 +25,10 @@
   .picker button{height:40px}
   .picker .toggle{width:40px;padding:0 11px}
 }
-/* Écran étroit : au-dessus du bouton « Entrer », et pastilles seules pour ne pas cacher le vaisseau */
+/* Écran étroit : au-dessus du bouton « Entrer », à droite du compteur du carnet, et pastilles seules pour ne pas cacher le vaisseau */
 @media (max-width:760px){
   .slot{top:134px}
-  .picker{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 140px)}
+  .picker{left:calc(max(14px,env(safe-area-inset-left)) + 76px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px)}
   .picker .option{width:40px;padding:0 11px}
   .option span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }

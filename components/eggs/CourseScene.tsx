@@ -10,6 +10,7 @@ import { flight } from '../universe/Ship';
 import { burst } from '../universe/Shots';
 import { abandon, clock, close, els, load, save, splits, useCourse } from './course-etat';
 import { circuit, RADIUS, through } from './course-trace';
+import { commencer, libre } from './partie';
 import { discover } from './secrets';
 
 const STUDS = 10;                    // plots qui tournent autour de chaque porte
@@ -65,7 +66,7 @@ export default function CourseScene({ projects }: { projects: Project[] }) {
       const here = flight.pos, racing = c.phase === 'course';
       if (racing) r.t += dt;
       // Pendant une pause, « prev » ne bouge pas : une porte franchie sur l'élan compte à la reprise.
-      if (racing || ((c.phase === 'libre' || c.phase === 'attente') && !ui.target)) {
+      if (racing || ((c.phase === 'libre' || c.phase === 'attente') && !ui.target && libre('course'))) {
         const g = racing ? at(c.done + 1) : gates[0], f = through(g, r.prev, here);
         if (f >= 0) {
           const late = dt * (1 - f); // temps écoulé depuis le passage exact
@@ -74,6 +75,7 @@ export default function CourseScene({ projects }: { projects: Project[] }) {
           wave.current?.position.copy(g.pos); wave.current?.rotation.set(0, g.yaw, 0);
           if (!racing) {
             const sens = (here.x - r.prev.x) * g.nx + (here.z - r.prev.z) * g.nz > 0 ? 'aller' : 'retour';
+            commencer('course');
             r.t = late; r.times = [];
             useCourse.setState({ phase: 'course', done: 0, sens, gap: null, message: null, best: splits(sens)?.[n - 1] ?? null });
             discover('course');
@@ -101,8 +103,11 @@ export default function CourseScene({ projects }: { projects: Project[] }) {
     const next = racing ? at(c.done + 1) : c.phase === 'attente' ? gates[0] : null;
     const after = racing && c.done + 2 <= n ? at(c.done + 2) : null;
     const beat = 0.5 + 0.5 * Math.sin(T * 1.6);
-    gates.forEach((g, i) => {
-      const home = !racing && i === 0;
+    // Hors course, une fois les portes éteintes, seule celle de départ est calculée et dessinée
+    const lit = racing || gates.some((g, i) => i > 0 && g.color.r + g.color.g + g.color.b > 0.004) ? n : 1;
+    a.count = lit; b.count = lit * STUDS;
+    for (let i = 0; i < lit; i++) {
+      const g = gates[i], home = !racing && i === 0;
       if (g === next) col.copy(NEXT).multiplyScalar(0.85 + beat * 0.3);
       else if (g === after) col.copy(AFTER);
       else if (home) col.copy(HOME).multiplyScalar(0.16 + beat * 0.2);
@@ -121,7 +126,7 @@ export default function CourseScene({ projects }: { projects: Project[] }) {
         dummy.rotation.set(0, g.yaw, w, 'YXZ'); dummy.updateMatrix();
         b.setMatrixAt(i * STUDS + k, dummy.matrix); b.setColorAt(i * STUDS + k, col);
       }
-    });
+    }
     a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true;
     if (a.instanceColor) a.instanceColor.needsUpdate = true;
     if (b.instanceColor) b.instanceColor.needsUpdate = true;

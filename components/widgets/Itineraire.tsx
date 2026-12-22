@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
 import type { Project } from '@/lib/types';
-import { bodyPos, reach } from '../universe/Bodies';
+import { reach } from '../universe/reach';
 import { route, type Pt } from '../universe/route';
 import css from './Itineraire.module.css';
 
@@ -14,7 +14,7 @@ const length = (p: Pt[]) => p.reduce((s, q, i) => (i ? s + Math.hypot(q.x - p[i 
 export default function Itineraire({ projects }: { projects: Project[] }) {
   const svg = useRef<SVGSVGElement>(null);
   const { bodies, discs, box } = useMemo(() => {
-    const bodies = projects.map(p => { const v = bodyPos(p), R = reach(p); return { p, x: v.x, z: v.z, R, r: p.type === 'planete' ? p.taille : R * 0.6 }; });
+    const bodies = projects.map(p => { const [x, z] = p.position ?? [0, 0], R = reach(p); return { p, x, z, R, r: p.type === 'planete' ? p.taille : R * 0.6 }; });
     const all = [...bodies, { ...START, R: 0 }];
     const lo = (k: 'x' | 'z') => Math.min(...all.map(b => b[k] - b.R)) - EDGE, hi = (k: 'x' | 'z') => Math.max(...all.map(b => b[k] + b.R)) + EDGE;
     return { bodies, discs: bodies.map(b => ({ x: b.x, z: b.z, R: b.R + 7 })), box: { x: lo('x'), z: lo('z'), w: hi('x') - lo('x'), h: hi('z') - lo('z') } };
