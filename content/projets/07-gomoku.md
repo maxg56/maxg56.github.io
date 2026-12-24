@@ -6,6 +6,9 @@ couleur: "#d9d4e8"
 taille: 8
 decor: pierres
 technos: [Rust, egui]
+liens:
+  - label: Code de Gomoku
+    url: https://github.com/maxg56/Gomoku
 ---
 
 ## Gomoku : une IA qui calcule 10 coups d'avance en moins d'une demi-seconde
@@ -23,5 +26,3 @@ Elle cherche le meilleur coup par minimax alpha-bêta, en approfondissant pas à
 ```
 
 Mesuré sur 100 coups d'auto-jeu, sur un portable (AMD Ryzen 5 7520U), sans parallélisme. Le coup le plus long a pris 451 ms.
-
-Dépôt privé, démonstration sur demande.
