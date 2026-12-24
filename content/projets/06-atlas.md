@@ -6,6 +6,9 @@ couleur: "#3b82c4"
 taille: 11
 decor: globe
 technos: [Go, PostGIS, React, MapLibre, Docker]
+liens:
+  - label: Code de l'Atlas
+    url: https://github.com/maxg56/france-infrastructure-atlas
 ---
 
 ## Atlas des infrastructures : rendre l'open data français utilisable
@@ -34,4 +37,4 @@ La carte reçoit des tuiles vectorielles calculées par PostGIS. Leur ETag est l
 2 800: gares de voyageurs
 ```
 
-Chiffres arrondis. Dépôt privé, démonstration sur demande.
+Chiffres arrondis.
