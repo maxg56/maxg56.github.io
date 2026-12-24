@@ -16,6 +16,12 @@ Si une nouvelle version perd plus de la moitié de ses objets, elle n'est pas pu
 
 La carte reçoit des tuiles vectorielles calculées par PostGIS. Leur ETag est lié à la version publiée des données : le navigateur ne les recharge que si elles ont changé. Les tests de l'API tournent sur une vraie base PostGIS, démarrée pour l'occasion dans Docker.
 
+### Des analyses, pas seulement une carte
+
+- **Prévisions** : cinq modèles simples, de la droite à ARIMA, sont comparés en *walk-forward* sur les séries annuelles. Si aucun ne fait au moins 10 % mieux que la dernière valeur reconduite, aucune prévision n'est affichée.
+- **Analyse spatiale** : DBSCAN regroupe les installations éoliennes et solaires proches, et l'indice de Moran repère les zones où leur puissance se concentre.
+- **Accessibilité** : la gare, l'aéroport et le port les plus proches de 35 000 communes sont trouvés en 5 secondes environ grâce à un index spatial, contre 7 minutes sans.
+
 ```chiffres
 8 500: installations électriques d'au moins 1 MW
 28 000: kilomètres de voies ferrées

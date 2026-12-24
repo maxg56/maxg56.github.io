@@ -76,6 +76,10 @@ Des chiffres clés en grand :
     3: modèles comparés
     ```
 
+Une image du dossier `public/projets/`, avec sa légende :
+
+    ![Une partie entre deux IA](/projets/gomoku-partie.gif)
+
 Un composant interactif, sur une ligne seule : `:::serpent` (le jeu Learn2Slither),
 `:::eeg` (les schémas EEG) ou `:::itineraire` (le calcul du pilote automatique). Pour en créer un nouveau, ajoutez un composant React
 dans `components/widgets/` et déclarez-le dans `components/widgets/index.ts`.
