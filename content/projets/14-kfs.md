@@ -6,6 +6,9 @@ couleur: "#d98b4a"
 taille: 8
 decor: anneaux
 technos: [Rust, Assembleur x86, QEMU, GRUB]
+liens:
+  - label: Code de KFS
+    url: https://github.com/maxg56/kfs
 ---
 
 ## KFS : un noyau i386 écrit de zéro en Rust
@@ -25,5 +28,3 @@ Un noyau qui démarre avec GRUB dans QEMU et ouvre quatre terminaux, chacun avec
 Les 372 tests s'exécutent à l'intérieur du noyau, sous QEMU, en debug et en release. L'intégration continue les relance à chaque modification.
 
 Il n'y a pas encore de processus ni de mode utilisateur : c'est la prochaine étape.
-
-Dépôt privé, démonstration sur demande.
