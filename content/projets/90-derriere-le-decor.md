@@ -11,7 +11,7 @@ liens:
 
 ## Derrière le décor : un univers entièrement dessiné par le code
 
-Ce portfolio est aussi un de mes projets. Le dépôt ne contient aucune image ni aucun modèle 3D : planètes, vaisseaux et ciel sont calculés dans votre navigateur.
+Ce portfolio est aussi un de mes projets. L'univers n'utilise aucune image ni aucun modèle 3D : planètes, vaisseaux et ciel sont calculés dans votre navigateur.
 
 ### Le pilote automatique cherche vraiment sa route
 

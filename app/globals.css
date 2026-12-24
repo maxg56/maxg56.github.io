@@ -192,7 +192,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px
 .figures dt{font-size:13.5px;line-height:1.4;color:var(--text-2)}
 
 /* Schémas EEG */
-.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.content .steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .steps li{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:8px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line)}
 .steps svg{width:100%;height:88px;margin-bottom:8px;border-radius:4px;background:rgba(255,255,255,.025)}
 .steps b{font:600 14px/1.3 var(--sans)}
@@ -248,7 +248,7 @@ body.no3d .qf-body{overflow:visible}
   .qf-tags{display:none}
   .prop{grid-template-columns:118px minmax(0,1fr)}
   .crumbs{visibility:hidden}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .game{grid-template-columns:minmax(0,1fr)}
   .levels{grid-template-columns:repeat(4,1fr)}
   .bars div{grid-template-columns:7.2em minmax(0,1fr) 3.2em;gap:10px}
