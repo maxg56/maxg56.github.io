@@ -35,6 +35,11 @@ const md = new Marked({
       }
       return `<pre><code>${esc(text)}</code></pre>`;
     },
+    // Images du dossier public/ : « ![légende](/projets/image.png) »
+    image({ href, text }) {
+      const src = href.startsWith('/') ? (process.env.NEXT_PUBLIC_BASE_PATH || '') + href : href;
+      return `<span class="shot"><img src="${esc(src)}" alt="${esc(text)}" loading="lazy"><span aria-hidden="true">${esc(text)}</span></span>`;
+    },
   },
 });
 

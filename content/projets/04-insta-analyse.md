@@ -6,9 +6,6 @@ couleur: "#e06aa6"
 taille: 8
 decor: bulles
 technos: [Python, pandas, PyTorch, Transformers, Streamlit]
-liens:
-  - label: Code d'insta-analyse
-    url: https://github.com/maxg56/insta-analyse
 ---
 
 ## insta-analyse : du NLP sur des messages privés, qui restent privés
@@ -27,3 +24,5 @@ Les poids des signaux sont fixés à la main. Sous 40 % de probabilité, le rés
 - **XLM-RoBERTa** évalue le ton, en plusieurs langues
 - **spaCy** lemmatise les messages, pour faire ressortir le vocabulaire caractéristique par log-odds
 - **mDeBERTa** estime le type de relation
+
+Dépôt privé pour l'instant.
