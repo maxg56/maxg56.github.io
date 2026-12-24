@@ -15,6 +15,8 @@ liens:
 
 Une application native pour suivre des dates sur l'écran d'accueil : les jours restants avant un objectif, ou le temps écoulé depuis un événement. Tout reste sur le téléphone, sans compte.
 
+![Quatre widgets Android : un compte à rebours en anneau, en points, en barres, et un point par jour](/projets/goal-widgets.webp)
+
 ### Deux langages, un seul comportement
 
 Le calcul des dates et la programmation des notifications sont écrits deux fois, en Kotlin et en Swift, sans dépendance au système. Leur comportement est fixé par des cas communs en JSON, que les deux suites de tests rejouent. Tout changement commence par un nouveau cas.
