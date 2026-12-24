@@ -18,7 +18,9 @@ Ce serpent a appris à jouer seul. Il joue ici avec mes vrais modèles : changez
 
 Le serpent ne voit que quatre lignes droites depuis sa tête. Cette vision tient en 16 bits, et une table de Q-learning associe à chaque situation la meilleure direction.
 
-Ma difficulté : voir une pomme ne suffisait pas, il tournait en rond. J'ai ajouté une petite récompense quand il s'en rapproche. J'ai aussi écrit une variante à réseau de neurones en NumPy, avec *replay buffer* et réseau cible.
+Ma difficulté : voir une pomme ne suffisait pas, il tournait en rond. J'ai ajouté une petite récompense quand il s'en rapproche.
+
+J'ai aussi écrit une variante à réseau de neurones en NumPy : 16 entrées, 32 neurones *tanh*, 4 sorties, avec *replay buffer* et réseau cible. Après 1 000 parties d'entraînement, elle atteint une longueur moyenne d'environ 20, contre 18 pour la table (30 parties de test).
 
 ### Longueur moyenne atteinte selon l'entraînement
 

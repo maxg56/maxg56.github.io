@@ -473,7 +473,7 @@ void main(){ float d = abs(mod(atan(vP.y, vP.x) - a + 3.14159, 6.28319) - 3.1415
     pod.current.scale.setScalar(Math.min(1, u * 8) * Math.min(1, (1 - u) * 4) || 0.001);
     if (!s.told && t > 0) {
       s.told = true;
-      say(ref.current!.localToWorld(pt.set(0, 14, 0)), home ? 'Message bien reçu. La station cherche un CDI.' : 'Compilé, testé, déployé.', color);
+      say(ref.current!.localToWorld(pt.set(0, 14, 0)), home ? 'Message bien reçu. La station vous écoute.' : 'Compilé, testé, déployé.', color);
     }
     if (u >= 1) s.t = 99;
   });

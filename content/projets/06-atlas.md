@@ -14,10 +14,12 @@ Une carte et un tableau de bord alimentés par des sources publiques : SNCF, ODR
 
 Si une nouvelle version perd plus de la moitié de ses objets, elle n'est pas publiée et l'ancienne reste en ligne.
 
+La carte reçoit des tuiles vectorielles calculées par PostGIS. Leur ETag est lié à la version publiée des données : le navigateur ne les recharge que si elles ont changé. Les tests de l'API tournent sur une vraie base PostGIS, démarrée pour l'occasion dans Docker.
+
 ```chiffres
 8 500: installations électriques d'au moins 1 MW
 28 000: kilomètres de voies ferrées
 2 800: gares de voyageurs
 ```
 
-Chiffres arrondis. Dépôt privé, démonstration possible en entretien.
+Chiffres arrondis. Dépôt privé, démonstration sur demande.
