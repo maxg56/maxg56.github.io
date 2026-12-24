@@ -14,6 +14,8 @@ liens:
 
 Une application de rencontres en microservices, réalisée à trois. J'ai écrit le service de recommandation.
 
-Chaque profil devient un vecteur : âge, mode de vie, préférences, position. Les candidats sont classés par similarité cosinus, avec la distance réelle calculée par la formule de haversine. Les préférences s'ajustent ensuite selon les interactions de chacun.
+Chaque profil devient un vecteur dont chaque valeur est ramenée entre 0 et 1 : âge, taille, popularité, mode de vie, position. Les candidats sont classés par similarité cosinus, et filtrés par la distance réelle, calculée avec la formule de haversine.
 
-Les scores et les vecteurs sont mis en cache dans Redis, pour répondre vite même quand le nombre de profils grandit.
+Les préférences s'apprennent à l'usage : un *like* rapproche le vecteur de préférences du profil vu, un refus l'en éloigne.
+
+Les scores et les vecteurs sont mis en cache dans Redis, avec une durée de vie de quelques minutes : les calculs coûteux ne sont pas refaits à chaque demande.

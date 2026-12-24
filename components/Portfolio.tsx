@@ -92,7 +92,7 @@ export default function Portfolio({ projects: all }: { projects: Project[] }) {
         <div className="brand pop" data-hud>
           <span className="avatar" aria-hidden="true">M</span>
           <div>
-            <h1>Maxence cherche un CDI en data et IA</h1>
+            <h1>Maxence, data et IA</h1>
             <p>Pilotez le vaisseau : chaque planète est un de mes projets.</p>
           </div>
         </div>

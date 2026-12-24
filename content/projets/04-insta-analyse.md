@@ -15,11 +15,15 @@ liens:
 
 Une application qui analyse son propre export Instagram entièrement en local : vocaux, ton, rythme, vocabulaire et type de relation estimé.
 
-Pour les relations, je corrige le biais du modèle *zero-shot*, puis je le combine à des signaux de comportement. Sous 40 % de probabilité, le résultat est considéré comme une hypothèse faible.
+### Comment la relation est estimée
+
+Le modèle *zero-shot* lit des extraits anonymisés, et je retire son biais moyen pour chaque étiquette. J'ajoute ensuite à sa log-probabilité des signaux de comportement centrés-réduits (volume, régularité, messages de nuit, vocabulaire), puis un softmax donne la probabilité finale.
+
+Les poids des signaux sont fixés à la main. Sous 40 % de probabilité, le résultat est une hypothèse faible ; sous 20 messages, il n'est pas fiable.
 
 ### Les quatre modèles utilisés
 
 - **Whisper** transcrit les messages vocaux
 - **XLM-RoBERTa** évalue le ton, en plusieurs langues
-- **spaCy** fait ressortir le vocabulaire caractéristique
+- **spaCy** lemmatise les messages, pour faire ressortir le vocabulaire caractéristique par log-odds
 - **mDeBERTa** estime le type de relation
